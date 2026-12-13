@@ -1,0 +1,33 @@
+# OpenTerminal in ONE container with an embedded WireGuard VPN.
+#
+#   1. Put your provider's WireGuard config in ./vpn/  (e.g. ./vpn/wg0.conf — ProtonVPN, Mullvad, IVPN, AirVPN, your own)
+#   2. docker compose -f docker-compose.vpn.yml up -d --build
+#   3. Open http://localhost:3000   (check the exit: docker logs openterminal | grep "tunnel up")
+#
+# All market-data requests leave through the tunnel; a kill switch blocks everything else. Details: docs/DOCKER-VPN.md
+services:
+  openterminal:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: openterminal-vpn:latest
+    container_name: openterminal
+    cap_add: [NET_ADMIN]                 # create the wg0 interface and the kill-switch firewall
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: "1"   # IPv6 would bypass an IPv4 tunnel
+      net.ipv4.conf.all.rp_filter: "2"      # loose reverse-path check: replies to the web UI use the normal route
+    environment:
+      - VPN=required                     # auto | required | off
+      # - VPN_LOCAL_NETWORKS=192.168.0.0/24   # extra local destinations the container may reach directly
+      # - WEB_ORIGIN=http://my-host:3000      # the address you open the UI on, if not localhost:3000
+      # - SEC_EDGAR_CONTACT=Your Name you@example.com   # SEC asks automated clients to identify themselves
+      # - ANTHROPIC_API_KEY=sk-ant-...        # optional AI assistant
+    volumes:
+      - ./vpn:/vpn:ro
+      - openterminal-data:/data          # portfolio (SQLite) + generated API key
+    ports:
+      - "127.0.0.1:3000:3000"            # bind wider (e.g. "100.x.y.z:3000:3000" for Tailscale) deliberately
+    restart: unless-stopped
+
+volumes:
+  openterminal-data:

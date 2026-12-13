@@ -151,6 +151,19 @@ Two optional knobs for the assistant, both standard for the Anthropic SDK:
 
 ## 🐳 Docker
 
+### One container with a built-in VPN (this fork)
+
+Run the whole terminal as a single image whose market-data requests all go through **your own WireGuard VPN**
+(ProtonVPN, Mullvad, IVPN, your own server…), with a kill switch so nothing leaks out of your home connection:
+
+```bash
+mkdir vpn && cp ~/Downloads/my-provider.conf vpn/wg0.conf
+docker compose -f docker-compose.vpn.yml up -d --build
+```
+
+See **[docs/DOCKER-VPN.md](docs/DOCKER-VPN.md)** for settings and how it works. The original two-container setup below still works unchanged.
+
+
 ```bash
 docker compose up --build
 ```

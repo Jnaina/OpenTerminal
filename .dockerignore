@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/dist
+.git
+.github
+data
+vpn
+*.conf
+*.log
+.env
+.env.*
+docs/screenshots

@@ -1,16 +1,17 @@
 # OpenTerminal in ONE container with an embedded WireGuard VPN.
 #
 #   1. Put your provider's WireGuard config in ./vpn/  (e.g. ./vpn/wg0.conf — ProtonVPN, Mullvad, IVPN, AirVPN, your own)
-#   2. docker compose -f docker-compose.vpn.yml up -d --build
+#   2. docker compose -f docker-compose.vpn.yml up -d
 #   3. Open http://localhost:3000   (check the exit: docker logs openterminal | grep "tunnel up")
 #
 # All market-data requests leave through the tunnel; a kill switch blocks everything else. Details: docs/DOCKER-VPN.md
 services:
   openterminal:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-    image: openterminal-vpn:latest
+    image: ghcr.io/jnaina/openterminal-vpn:1.0.0   # published image; use :latest to follow new releases
+    # To build from source instead, comment out the line above and uncomment these:
+    # build:
+    #   context: .
+    #   dockerfile: docker/Dockerfile
     container_name: openterminal
     cap_add: [NET_ADMIN]                 # create the wg0 interface and the kill-switch firewall
     sysctls:

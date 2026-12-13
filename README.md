@@ -157,11 +157,13 @@ Run the whole terminal as a single image whose market-data requests all go throu
 (ProtonVPN, Mullvad, IVPN, your own server…), with a kill switch so nothing leaks out of your home connection:
 
 ```bash
+curl -fsSLO https://raw.githubusercontent.com/Jnaina/OpenTerminal/vpn-image/docker-compose.vpn.yml
 mkdir vpn && cp ~/Downloads/my-provider.conf vpn/wg0.conf
-docker compose -f docker-compose.vpn.yml up -d --build
+docker compose -f docker-compose.vpn.yml up -d
 ```
 
-See **[docs/DOCKER-VPN.md](docs/DOCKER-VPN.md)** for settings and how it works. The original two-container setup below still works unchanged.
+It pulls the ready-made image **`ghcr.io/jnaina/openterminal-vpn`** (nothing to build). See
+**[docs/DOCKER-VPN.md](docs/DOCKER-VPN.md)** for settings, updating, building from source and how it works. The original two-container setup below still works unchanged.
 
 
 ```bash

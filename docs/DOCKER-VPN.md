@@ -4,16 +4,22 @@ This fork packages OpenTerminal (web UI + API) as **one Docker image** with an *
 supply your own VPN config; every market-data request the API makes then leaves through the tunnel instead of your
 own internet connection.
 
+The image is published on GitHub's container registry, so there is nothing to build:
+**`ghcr.io/jnaina/openterminal-vpn`** (tags: `1.0.0`, `latest`). Images: <https://github.com/Jnaina/OpenTerminal/pkgs/container/openterminal-vpn>
+
 Why: OpenTerminal polls free public endpoints (Nasdaq, Yahoo, TradingView, CoinGecko, Binance, FRED, …) as often as
 every second while a tab is open. Run from home, that traffic can get your home IP throttled or blocked by those
 sites. Through a VPN, any throttling lands on the VPN address instead, and you can switch servers at will.
 
 ## Quick start
 
+With Docker Compose (just the compose file, no need to clone the repo):
+
 ```bash
-git clone https://github.com/Jnaina/OpenTerminal.git && cd OpenTerminal
+mkdir openterminal && cd openterminal
+curl -fsSLO https://raw.githubusercontent.com/Jnaina/OpenTerminal/vpn-image/docker-compose.vpn.yml
 mkdir vpn && cp ~/Downloads/my-provider.conf vpn/wg0.conf    # your WireGuard config
-docker compose -f docker-compose.vpn.yml up -d --build
+docker compose -f docker-compose.vpn.yml up -d
 docker logs openterminal | grep "tunnel up"                  # shows the VPN's public IP
 ```
 
@@ -22,12 +28,32 @@ Then open <http://localhost:3000>.
 Without Compose:
 
 ```bash
-docker build -f docker/Dockerfile -t openterminal-vpn .
+mkdir -p vpn && cp ~/Downloads/my-provider.conf vpn/wg0.conf
 docker run -d --name openterminal --cap-add NET_ADMIN \
   --sysctl net.ipv6.conf.all.disable_ipv6=1 --sysctl net.ipv4.conf.all.rp_filter=2 \
   -e VPN=required -v "$PWD/vpn:/vpn:ro" -v openterminal-data:/data \
-  -p 127.0.0.1:3000:3000 --restart unless-stopped openterminal-vpn
+  -p 127.0.0.1:3000:3000 --restart unless-stopped ghcr.io/jnaina/openterminal-vpn:1.0.0
 ```
+
+### Updating
+
+Pin a version (`:1.0.0`) for stability, or use `:latest` to follow new releases:
+
+```bash
+docker compose -f docker-compose.vpn.yml pull && docker compose -f docker-compose.vpn.yml up -d
+```
+
+Your portfolio and generated API key live in the `openterminal-data` volume and survive updates.
+
+### Building from source instead
+
+```bash
+git clone https://github.com/Jnaina/OpenTerminal.git && cd OpenTerminal && git checkout vpn-image
+docker build -f docker/Dockerfile -t openterminal-vpn .
+```
+
+Then use `openterminal-vpn` as the image name, or in `docker-compose.vpn.yml` swap the `image:` line for the
+commented `build:` block and run `docker compose -f docker-compose.vpn.yml up -d --build`.
 
 ## The VPN config
 
